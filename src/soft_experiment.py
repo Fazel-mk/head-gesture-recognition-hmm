@@ -15,6 +15,7 @@ from collections import Counter
 from concurrent.futures import ProcessPoolExecutor
 from functools import lru_cache
 import csv
+import hashlib
 import json
 import os
 
@@ -446,3 +447,56 @@ def run_soft(test=False):
                       f"{row['shake_event_recall']:8.0%}{row['event_accuracy']:8.0%}"
                       f"{row['false_alarms_per_minute']:8.2f}")
     print(f"\nSaved {OUT}")
+
+
+# ------------------------------------------------------------------ saved models
+
+SAVED_EVALUATION = OUT / "corrected_evaluation.json"
+
+
+def saved_model(parameters):
+    """Rebuild an archived HMM. Its probability rows were saved to four decimals, so renormalize them."""
+    rows = {key: np.asarray(parameters[key], float) for key in ("initial", "transitions", "emissions")}
+    return DiscreteHMM(**{key: value / value.sum(axis=-1, keepdims=True) for key, value in rows.items()})
+
+
+def run_saved_evaluation():
+    """Score the archived models with their frozen settings. No training, tuning, or file writes."""
+    reference = json.loads(SAVED_EVALUATION.read_text())
+    sources = reference["sources"]
+    files = {}
+    for name, digest in (("gesture_models", "gesture_file_sha256"), ("non_gesture_models", "non_gesture_file_sha256")):
+        path = OUT / sources[name]
+        if hashlib.sha256(path.read_bytes()).hexdigest() != sources[digest]:
+            raise ValueError(f"{path} is not the archived file used for {SAVED_EVALUATION.name}. "
+                             "Rerunning `soft` overwrites it; restore the archived copy.")
+        files[name] = json.loads(path.read_text())
+
+    print(f"{'variant':28}{'cohort':>11}{'acc':>7}{'allNone':>8}{'macroF1':>8}{'NodP':>6}{'NodR':>6}"
+          f"{'ShkP':>6}{'ShkR':>6}{'NodEvt':>9}{'ShkEvt':>9}{'FA/min':>7}  confusion")
+    mismatches = []
+    for name, saved in reference["corrected"].items():
+        variant = next(v for v in VARIANTS if v["name"] == name)
+        chosen = files["gesture_models"][name]
+        background = files["non_gesture_models"]["variants"][name]
+        frozen = {key: chosen[key] for key in ("tau", "large", "width", "params")}
+        if any(background[key] != value for key, value in frozen.items()):
+            raise ValueError(f"The archived gesture and background settings differ for {name}.")
+        models = {gesture: saved_model(chosen["models"][gesture]) for gesture in ("Nod", "Shake")}
+        models["None"] = saved_model(background["models"]["None"])
+        for cohort, expected in saved["cohorts"].items():
+            result, matrix = evaluate(models, variant, frozen, cohort)
+            same = matrix.tolist() == expected["window_confusion"]
+            if not same:
+                mismatches.append(f"{name} / {cohort}")
+            events = ["{}/{}".format(round(result[f"{g}_event_recall"] * result[f"{g}_events"]), result[f"{g}_events"])
+                      for g in ("nod", "shake")]
+            print(f"{name:28}{cohort:>11}{np.trace(matrix) / matrix.sum():7.3f}{matrix[NONE].sum() / matrix.sum():8.3f}"
+                  f"{result['macro_f1']:8.3f}{result['Nod_precision']:6.2f}{result['Nod_recall']:6.2f}"
+                  f"{result['Shake_precision']:6.2f}{result['Shake_recall']:6.2f}{events[0]:>9}{events[1]:>9}"
+                  f"{result['false_alarms_per_minute']:7.2f}  {'matches' if same else 'DIFFERS'}")
+    if mismatches:
+        raise ValueError(f"Confusion matrices differ from {SAVED_EVALUATION.name}: {', '.join(mismatches)}")
+    count = sum(len(saved["cohorts"]) for saved in reference["corrected"].values())
+    print(f"\nAll {count} confusion matrices match {SAVED_EVALUATION.name}. No files were written.")
+    print("allNone is the accuracy of predicting None for every window.")

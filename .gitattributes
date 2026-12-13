@@ -1,0 +1,2 @@
+# evaluate-saved checks the SHA-256 of the archived model files, so keep them byte-identical.
+results/soft_hmm/*.json -text

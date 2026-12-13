@@ -8,7 +8,7 @@ from .ccdb_experiments import encode_pilot, run_baseline, run_comparison, run_pi
 from .exploration import run_exploration
 from .feature_batch import run_features
 from .landmark_tracking import run_tracking
-from .soft_experiment import run_soft
+from .soft_experiment import run_saved_evaluation, run_soft
 from .observations import DEFAULT_STATIONARY_PX
 from .pilot_diagnostic import run_nod_diagnostic
 from .prompted_experiment import run_prompted
@@ -29,6 +29,9 @@ def main():
     soft = commands.add_parser("soft", help="Train Baum-Welch HMMs and compare them with the strict baseline")
     soft.add_argument("--test", action="store_true", help="Also evaluate the chosen settings on the test cohort")
     soft.set_defaults(action=run_soft)
+    saved = commands.add_parser("evaluate-saved",
+                                help="Reproduce the corrected results from the archived models, without training")
+    saved.set_defaults(action=run_saved_evaluation)
     explore = commands.add_parser("explore", help="Check dataset selection, splits, and annotation statistics")
     explore.add_argument("root", type=Path, help="Folder containing data/CCDb and CCDb-HG")
     explore.add_argument("--list-recordings", action="store_true", help="Print each verified video and its split")

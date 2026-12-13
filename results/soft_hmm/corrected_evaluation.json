@@ -1,0 +1,410 @@
+{
+  "primary_reported_variant": "8 + temporal smoothing",
+  "five_symbol_reference": "6 + optical-flow tracking",
+  "matched_historical_baseline": "1 paper baseline",
+  "sources": {
+    "gesture_models": "selected_models.json",
+    "gesture_file_sha256": "f9045afe7e6de4fa66bdea40567ba4a0378c517e6d5bb3e9d7bd6cdf24b2a5e4",
+    "non_gesture_models": "corrected_background_models.json",
+    "non_gesture_file_sha256": "546f6e8af3f485fa30ca934cdc87144330f55416c8c9c67581c6cc43edcd90d0"
+  },
+  "scoring": "All cutoffs, score biases, and smoothing widths fixed before this evaluation. Four-decimal archived Nod/Shake probability distributions normalized on load; corrected None parameters used at stored full precision.",
+  "protocol": {
+    "split_recordings": {
+      "train": 42,
+      "validation": 10,
+      "test": 29,
+      "reserved_excluded": 16
+    },
+    "class_order": [
+      "Nod",
+      "Shake",
+      "None"
+    ],
+    "confusion_axes": "actual rows, predicted columns",
+    "tick_hz": 20,
+    "steps": 16,
+    "stride_ticks": 4,
+    "label": "Annotated center at start + 8 ticks; no requirement that the entire evaluation window has annotations. Other annotated gestures count as None.",
+    "missing": "Marginalize -1; windows over the missing-step limit predict None and stay in the denominator.",
+    "events": "One vote per window centered in the event; only Nod and Shake cast votes. No votes gives None. An equal number of votes goes to the first gesture predicted.",
+    "false_alarms": "Contiguous runs of any gesture predictions in None windows per minute of scored None time.",
+    "frame_level": "No independent frame-wise predictions."
+  },
+  "cohorts": {
+    "validation": {
+      "recordings": 10,
+      "candidate_windows": 15689,
+      "unannotated_centres_excluded": 493,
+      "annotated_events": {
+        "Nod": 330,
+        "Shake": 94
+      },
+      "all_event_runs_match_annotation_ids": true
+    },
+    "test": {
+      "recordings": 29,
+      "candidate_windows": 9453,
+      "unannotated_centres_excluded": 282,
+      "annotated_events": {
+        "Nod": 181,
+        "Shake": 118
+      },
+      "all_event_runs_match_annotation_ids": true
+    }
+  },
+  "corrected": {
+    "8 + temporal smoothing": {
+      "settings": {
+        "tracker": "flow",
+        "tau": 0.015,
+        "large": 0.02,
+        "gaps": 4,
+        "background_states": 5,
+        "width": 5,
+        "params": {
+          "nod_bias": -1.8000000000000003,
+          "shake_bias": -3.6000000000000005
+        },
+        "training_windows": {
+          "Nod": 12335,
+          "Shake": 4633,
+          "None": 25622,
+          "Nod_used": 12335,
+          "Shake_used": 4633
+        }
+      },
+      "cohorts": {
+        "validation": {
+          "cohort": "validation",
+          "windows": 15196,
+          "coverage": 1.0,
+          "Nod_precision": 0.6439252336448598,
+          "Nod_recall": 0.5741666666666667,
+          "Nod_f1": 0.6070484581497797,
+          "Shake_precision": 0.5818759936406995,
+          "Shake_recall": 0.5446428571428571,
+          "Shake_f1": 0.5626441199077632,
+          "None_precision": 0.8961133016818218,
+          "None_recall": 0.9185087429891126,
+          "None_f1": 0.9071728239175593,
+          "macro_f1": 0.6922884673250341,
+          "nod_events": 330,
+          "shake_events": 94,
+          "nod_event_recall": 0.6848484848484848,
+          "shake_event_recall": 0.648936170212766,
+          "event_accuracy": 0.6768867924528302,
+          "nod_called_shake": 3,
+          "shake_called_nod": 10,
+          "false_alarms_per_minute": 7.349059716265259,
+          "window_accuracy": 0.8475914714398526,
+          "window_confusion": [
+            [
+              1378,
+              7,
+              1015
+            ],
+            [
+              30,
+              366,
+              276
+            ],
+            [
+              732,
+              256,
+              11136
+            ]
+          ],
+          "window_support": [
+            2400,
+            672,
+            12124
+          ],
+          "window_macro_precision": 0.7073048429891271,
+          "window_macro_recall": 0.6791060889328788,
+          "windows_no_missing": 15196,
+          "windows_partial_accepted": 0,
+          "windows_over_gap_limit": 0,
+          "correct_nod_events": 226,
+          "correct_shake_events": 61,
+          "false_alarm_runs": 297,
+          "scored_none_minutes": 40.413333333333334
+        },
+        "test": {
+          "cohort": "test",
+          "windows": 9171,
+          "coverage": 0.9979282520990077,
+          "Nod_precision": 0.6830427892234548,
+          "Nod_recall": 0.3848214285714286,
+          "Nod_f1": 0.4922901199314678,
+          "Shake_precision": 0.8015564202334631,
+          "Shake_recall": 0.28492392807745504,
+          "Shake_f1": 0.42040816326530606,
+          "None_precision": 0.8548834963177593,
+          "None_recall": 0.9662936681222707,
+          "None_f1": 0.9071808340272883,
+          "macro_f1": 0.6066263724080208,
+          "nod_events": 181,
+          "shake_events": 118,
+          "nod_event_recall": 0.5027624309392266,
+          "shake_event_recall": 0.3389830508474576,
+          "event_accuracy": 0.43812709030100333,
+          "nod_called_shake": 0,
+          "shake_called_nod": 1,
+          "false_alarms_per_minute": 3.7254366812227073,
+          "window_accuracy": 0.8415658052556974,
+          "window_confusion": [
+            [
+              431,
+              0,
+              689
+            ],
+            [
+              4,
+              206,
+              513
+            ],
+            [
+              196,
+              51,
+              7081
+            ]
+          ],
+          "window_support": [
+            1120,
+            723,
+            7328
+          ],
+          "window_macro_precision": 0.7798275685915591,
+          "window_macro_recall": 0.5453463415903848,
+          "windows_no_missing": 9127,
+          "windows_partial_accepted": 25,
+          "windows_over_gap_limit": 19,
+          "correct_nod_events": 91,
+          "correct_shake_events": 40,
+          "false_alarm_runs": 91,
+          "scored_none_minutes": 24.426666666666666
+        }
+      }
+    },
+    "6 + optical-flow tracking": {
+      "settings": {
+        "tracker": "flow",
+        "tau": 0.01,
+        "large": null,
+        "gaps": 4,
+        "background_states": 5,
+        "width": 1,
+        "params": {
+          "nod_bias": -1.7000000000000002,
+          "shake_bias": -4.0
+        },
+        "training_windows": {
+          "Nod": 12335,
+          "Shake": 4633,
+          "None": 25622,
+          "Nod_used": 12335,
+          "Shake_used": 4633
+        }
+      },
+      "cohorts": {
+        "validation": {
+          "cohort": "validation",
+          "windows": 15196,
+          "coverage": 1.0,
+          "Nod_precision": 0.5696153846153846,
+          "Nod_recall": 0.6170833333333333,
+          "Nod_f1": 0.5923999999999999,
+          "Shake_precision": 0.5307086614173229,
+          "Shake_recall": 0.5014880952380952,
+          "Shake_f1": 0.5156847742922723,
+          "None_precision": 0.8995067302065045,
+          "None_recall": 0.8874133949191686,
+          "None_f1": 0.8934191405439069,
+          "macro_f1": 0.6671679716120598,
+          "nod_events": 330,
+          "shake_events": 94,
+          "nod_event_recall": 0.8393939393939394,
+          "shake_event_recall": 0.7127659574468085,
+          "event_accuracy": 0.8113207547169812,
+          "nod_called_shake": 3,
+          "shake_called_nod": 12,
+          "false_alarms_per_minute": 15.861101946552292,
+          "window_accuracy": 0.8276520136878126,
+          "window_confusion": [
+            [
+              1481,
+              9,
+              910
+            ],
+            [
+              43,
+              337,
+              292
+            ],
+            [
+              1076,
+              289,
+              10759
+            ]
+          ],
+          "window_support": [
+            2400,
+            672,
+            12124
+          ],
+          "window_macro_precision": 0.666610258746404,
+          "window_macro_recall": 0.6686616078301991,
+          "windows_no_missing": 15196,
+          "windows_partial_accepted": 0,
+          "windows_over_gap_limit": 0,
+          "correct_nod_events": 277,
+          "correct_shake_events": 67,
+          "false_alarm_runs": 641,
+          "scored_none_minutes": 40.413333333333334
+        },
+        "test": {
+          "cohort": "test",
+          "windows": 9171,
+          "coverage": 0.9979282520990077,
+          "Nod_precision": 0.5279232111692844,
+          "Nod_recall": 0.5401785714285714,
+          "Nod_f1": 0.5339805825242718,
+          "Shake_precision": 0.7479224376731302,
+          "Shake_recall": 0.37344398340248963,
+          "Shake_f1": 0.49815498154981547,
+          "None_precision": 0.8782620041753654,
+          "None_recall": 0.9185316593886463,
+          "None_f1": 0.8979455709711847,
+          "macro_f1": 0.643360378348424,
+          "nod_events": 181,
+          "shake_events": 118,
+          "nod_event_recall": 0.8121546961325967,
+          "shake_event_recall": 0.5254237288135594,
+          "event_accuracy": 0.6989966555183946,
+          "nod_called_shake": 2,
+          "shake_called_nod": 11,
+          "false_alarms_per_minute": 11.012554585152838,
+          "window_accuracy": 0.829353396576164,
+          "window_confusion": [
+            [
+              605,
+              3,
+              512
+            ],
+            [
+              32,
+              270,
+              421
+            ],
+            [
+              509,
+              88,
+              6731
+            ]
+          ],
+          "window_support": [
+            1120,
+            723,
+            7328
+          ],
+          "window_macro_precision": 0.71803588433926,
+          "window_macro_recall": 0.6107180714065691,
+          "windows_no_missing": 9127,
+          "windows_partial_accepted": 25,
+          "windows_over_gap_limit": 19,
+          "correct_nod_events": 147,
+          "correct_shake_events": 62,
+          "false_alarm_runs": 269,
+          "scored_none_minutes": 24.426666666666666
+        }
+      }
+    }
+  },
+  "historical_baseline": {
+    "validation": {
+      "source": "summary_with_test.csv and selected_models_with_test.json",
+      "windows": 15196,
+      "window_accuracy": 0.6463543037641485,
+      "window_macro_f1": 0.3155887162899214,
+      "window_confusion": [
+        [
+          214,
+          6,
+          2180
+        ],
+        [
+          3,
+          57,
+          612
+        ],
+        [
+          1280,
+          1293,
+          9551
+        ]
+      ],
+      "window_class_metrics": {
+        "Nod": {
+          "precision": 0.14295257181028725,
+          "recall": 0.08916666666666667,
+          "f1": 0.10982807287657173
+        },
+        "Shake": {
+          "precision": 0.0420353982300885,
+          "recall": 0.08482142857142858,
+          "f1": 0.05621301775147929
+        },
+        "None": {
+          "precision": 0.7737989143644171,
+          "recall": 0.7877763114483669,
+          "f1": 0.7807250582417132
+        }
+      },
+      "event_accuracy": 0.21226415094339623,
+      "false_alarms_per_minute": 14.030023094688222
+    },
+    "test": {
+      "source": "summary_with_test.csv and selected_models_with_test.json",
+      "windows": 9171,
+      "window_accuracy": 0.5531566895649329,
+      "window_macro_f1": 0.2984190919088458,
+      "window_confusion": [
+        [
+          69,
+          27,
+          1024
+        ],
+        [
+          8,
+          156,
+          559
+        ],
+        [
+          857,
+          1623,
+          4848
+        ]
+      ],
+      "window_class_metrics": {
+        "Nod": {
+          "precision": 0.07387580299785867,
+          "recall": 0.06160714285714286,
+          "f1": 0.06718597857838364
+        },
+        "Shake": {
+          "precision": 0.08637873754152824,
+          "recall": 0.2157676348547718,
+          "f1": 0.12336892052194542
+        },
+        "None": {
+          "precision": 0.7538485461048049,
+          "recall": 0.6615720524017468,
+          "f1": 0.7047023766262084
+        }
+      },
+      "event_accuracy": 0.25418060200668896,
+      "false_alarms_per_minute": 13.18231441048035
+    }
+  }
+}
