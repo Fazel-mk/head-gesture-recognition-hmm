@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.ipynb_checkpoints/
+
+# macOS
+.DS_Store
+
+# Local outputs. The CCDb EULA forbids distributing the database or portions of it,
+# so videos, frames, tracks, diagnostic images and per-window predictions stay local.
+# Only the archived model parameters and aggregate metrics are tracked.
+local_output
+results/*
+!results/soft_hmm/
+results/soft_hmm/*
+!results/soft_hmm/selected_models.json
+!results/soft_hmm/corrected_background_models.json
+!results/soft_hmm/corrected_evaluation.json
+
+# Dataset material, in case it is placed inside the repository
+data/
+CCDb-HG/
+*.mp4
+*.avi
+*.mov
+*.eaf
+*.pdf
